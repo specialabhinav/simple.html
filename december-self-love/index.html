@@ -384,8 +384,8 @@ $("note").addEventListener("input",e=>{S.note[sel]=e.target.value;save()});
 
 // ---------- 2027 tab ----------
 const CATS=[["Body","🏃"],["Mind","🧠"],["Heart","💛"],["Career","💼"],["Money","💰"],["Adventure","🌍"],["Creative","🎨"],["Home","🏡"]];
-const WHENS=[["Q1","Jan–Mar"],["Q2","Apr–Jun"],["Q3","Jul–Sep"],["Q4","Oct–Dec"],["Anytime","Whenever it feels right"]];
-const SUG=[["Take a solo trip somewhere new","Adventure","Q2"],["Learn a new skill from scratch","Mind","Q1"],["Run a 10K","Body","Q3"],["Read 12 books","Mind","Anytime"],["Build an emergency fund","Money","Q1"],["Start a creative project","Creative","Q2"],["One full day a month just for me","Heart","Anytime"],["Declutter and refresh my space","Home","Q1"],["Plan a meaningful career step","Career","Q3"]];
+const WHENS=[["Q1","Jan–Mar"],["Q2","Apr–Jun"],["Q3","Jul–Sep"],["Q4","Oct–Dec"],["Anytime","Whenever it feels right"],["Ambitious","Long shots · okay if they don't happen this year"]];
+const SUG=[["Take a solo trip somewhere new","Adventure","Q2"],["Learn a new skill from scratch","Mind","Q1"],["Run a 10K","Body","Q3"],["Read 12 books","Mind","Anytime"],["Build an emergency fund","Money","Q1"],["Start a creative project","Creative","Q2"],["One full day a month just for me","Heart","Anytime"],["Declutter and refresh my space","Home","Q1"],["Plan a meaningful career step","Career","Q3"],["Run a half marathon","Body","Ambitious"]];
 let tab="dec",f27="All",ed27=null,msg27="";
 const catE=c=>(CATS.find(x=>x[0]===c)||["","✨"])[1];
 function render27(){
@@ -395,13 +395,14 @@ function render27(){
   if(editing){if(document.activeElement!==$("theme27"))$("theme27").value=Y.theme;if(document.activeElement!==$("vision27"))$("vision27").value=Y.vision}
   else $("themeView").innerHTML=`<div class="serif" style="font-size:26px">${esc(Y.theme)||"My 2027"}</div>${Y.vision?`<p style="font-style:italic;white-space:pre-wrap;margin:10px 0 0">${esc(Y.vision)}</p>`:""}<div class="row" style="margin-top:12px"><button class="pill" id="editTheme">✎ Edit</button><span class="sub">${esc(msg27)}</span></div>`;
   const total=it.length,done=it.filter(x=>x.s===2).length,ip=it.filter(x=>x.s===1).length;
-  $("sum27").textContent=total?`${Math.round(done/total*100)}% done`:"";
+  const core=it.filter(x=>x.q!=="Ambitious"),amb=it.length-core.length;
+  $("sum27").textContent=[core.length?`${Math.round(core.filter(x=>x.s===2).length/core.length*100)}% done`:"",amb?`🌠 ${amb} long shot${amb===1?"":"s"}`:""].filter(Boolean).join(" · ");
   $("stats27").innerHTML=`<div class="stat"><b>${total}</b><span>on my list</span></div><div class="stat"><b>${ip}</b><span>in progress</span></div><div class="stat"><b>${done}</b><span>done</span></div>`;
   $("chips27").innerHTML=["All",...CATS.map(c=>c[0])].map(c=>{const n=c==="All"?total:it.filter(x=>x.c===c).length;return n||c==="All"?`<button class="chip${f27===c?" on":""}" data-f27="${c}">${c==="All"?"All":catE(c)+" "+c} ${n}</button>`:""}).join("");
   const vis=it.filter(x=>f27==="All"||x.c===f27);
   $("list27").innerHTML=!total?'<div class="sub" style="padding:12px 0">Nothing yet. Dream a little: add what you want to do with and for yourself in 2027.</div>':WHENS.map(([w,r])=>{
     const rows=vis.filter(x=>x.q===w);if(!rows.length)return"";
-    return `<div class="qh">${w} · ${r}</div>`+rows.map(x=>`<div class="it"><button class="st s${x.s}" data-st="${x.id}" title="Tap to change status">${["○","◐","●"][x.s]}</button><div class="grow"><div class="${x.s===2?"done":""}">${esc(x.t)}</div><div class="meta">${catE(x.c)} ${esc(x.c)} · ${["Not started","In progress","Done"][x.s]}</div><input type="text" class="note" data-note="${x.id}" placeholder="Why it matters / first small step…" value="${esc(x.note||"")}" maxlength="140"></div><select class="qsel" data-q="${x.id}">${WHENS.map(([k])=>`<option${k===x.q?" selected":""}>${k}</option>`).join("")}</select><button class="x" data-r27="${x.id}" title="Remove">×</button></div>`).join("");
+    return `<div class="qh">${w==="Ambitious"?"🌠 ":""}${w} · ${r}</div>`+rows.map(x=>`<div class="it"><button class="st s${x.s}" data-st="${x.id}" title="Tap to change status">${["○","◐","●"][x.s]}</button><div class="grow"><div class="${x.s===2?"done":""}">${esc(x.t)}</div><div class="meta">${catE(x.c)} ${esc(x.c)} · ${["Not started","In progress","Done"][x.s]}</div><input type="text" class="note" data-note="${x.id}" placeholder="Why it matters / first small step…" value="${esc(x.note||"")}" maxlength="140"></div><select class="qsel" data-q="${x.id}">${WHENS.map(([k])=>`<option${k===x.q?" selected":""}>${k}</option>`).join("")}</select><button class="x" data-r27="${x.id}" title="Remove">×</button></div>`).join("");
   }).join("");
   $("sug27").innerHTML=SUG.map(([t,c,w],i)=>{const has=it.some(x=>x.t===t);return `<button class="pill${has?" added":""}" data-sug="${i}">${catE(c)} ${esc(t)}${has?" ✓":""}</button>`}).join("");
 }
@@ -410,7 +411,7 @@ function add27(t,c,w){S.y27.items.push({id:uid(),t,c,q:w,s:0,note:""});save("y27
 function showTab(t){tab=t;$("viewDec").classList.toggle("hide",t!=="dec");$("view27").classList.toggle("hide",t!=="y27");$("viewJ").classList.toggle("hide",t!=="jr");
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));if(t==="y27")render27();if(t==="jr")renderJ();window.scrollTo(0,0)}
 $("cat27").innerHTML=CATS.map(([c,e])=>`<option value="${c}">${e} ${c}</option>`).join("");
-$("when27").innerHTML=WHENS.map(([w,r])=>`<option value="${w}">${w==="Anytime"?"Anytime":w+" ("+r+")"}</option>`).join("");
+$("when27").innerHTML=WHENS.map(([w,r])=>`<option value="${w}">${w==="Anytime"?"Anytime":w==="Ambitious"?"🌠 Ambitious (okay if it doesn't happen this year)":w+" ("+r+")"}</option>`).join("");
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.tab){showTab(t.dataset.tab);return}
