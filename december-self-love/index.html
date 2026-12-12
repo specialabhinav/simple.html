@@ -74,7 +74,7 @@ details summary{cursor:pointer;font-weight:500}
 select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font:14px Inter}
 .hint{font-size:12px;color:var(--mute);margin-top:6px}
 .tabs{display:flex;gap:6px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
-.tab{flex:1;border:0;background:none;color:var(--mute);padding:9px;border-radius:10px;font:500 14px Inter;cursor:pointer}
+.tab{flex:1;border:0;background:none;color:var(--mute);padding:9px 4px;border-radius:10px;font:500 13.5px Inter;cursor:pointer;white-space:nowrap;min-width:0}
 .tab.on{background:var(--rose);color:#fff}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chip{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 11px;font:12px Inter;cursor:pointer}
@@ -114,6 +114,19 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .btn.ghost{background:none;color:var(--rose);border:1px solid var(--rose)}
 .mcount{font-size:13px;color:var(--mute);margin-top:6px}
+.tch{border-top:1px solid var(--line);padding:14px 0 12px}
+.src{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.orig{font-family:Inter,system-ui,sans-serif;font-style:italic;font-size:16px;line-height:1.5;margin:6px 0;color:var(--ink)}
+.fy{margin-top:6px;font-size:14px}.fy b{color:var(--rose);font-weight:600}
+.ack{font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.5;margin:4px 0 6px}
+.story{background:var(--bg);border-radius:12px;padding:12px;margin-top:6px}
+.care{background:var(--rose2);border-radius:12px;padding:12px;margin:8px 0;font-weight:500}
+.aff{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:18px;text-align:center;margin:16px 0 4px}
+details.gp{border-top:1px solid var(--line);padding:10px 0}
+details.gp summary{list-style:none;display:flex;gap:8px;align-items:baseline}
+details.gp summary::-webkit-details-marker{display:none}
+details.gp summary .when{font-size:12px;color:var(--mute);white-space:nowrap}
+details.gp summary .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
 </style>
 </head>
 <body>
@@ -125,7 +138,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     </div>
   </div>
 
-  <div class="tabs"><button class="tab on" data-tab="dec" id="tabM">December</button><button class="tab" data-tab="y27">2027 ✨</button><button class="tab" data-tab="jr">Journal 📓</button></div>
+  <div class="tabs"><button class="tab on" data-tab="dec" id="tabM">December</button><button class="tab" data-tab="y27">2027 ✨</button><button class="tab" data-tab="jr">Journal 📓</button><button class="tab" data-tab="gd">Guide 🙏</button></div>
 
   <div id="viewDec">
   <div class="card">
@@ -224,6 +237,25 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <input type="search" id="jFind" placeholder="Search my journal…" style="margin-top:12px">
       <div id="jAll"></div>
     </div>
+  </div>
+
+  <div id="viewG" class="hide">
+    <div class="card quote">
+      <div class="tag">Bhagavad Gita · Hanuman Chalisa</div>
+      <h2>How am I feeling?</h2>
+      <div class="sub">Write it honestly. Claude will find verses that speak to it, and what they could mean for you.</div>
+      <div class="chips" id="gFeels"></div>
+      <textarea id="gText" style="min-height:110px" placeholder="e.g. I keep replaying a conversation and waiting for a reply that hasn't come…"></textarea>
+      <div class="sub" style="margin-top:12px">Draw from</div>
+      <div class="chips" id="gSrcs"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="gAsk">Guide me 🙏</button><button class="pill hide" id="gStop">Stop</button><span class="sub" id="gMsg"></span></div>
+    </div>
+    <div id="gOut"></div>
+    <div class="card">
+      <h2>Past guidance</h2>
+      <div id="gPast"></div>
+    </div>
+    <div class="hint" style="text-align:center;margin-top:10px">Verses come from Claude's knowledge. Check a trusted translation for exact wording.</div>
   </div>
 
   <div class="footer">Be gentle. Missing a day doesn't break anything — you just begin again. 🤍<br><span id="sync">Connecting to your profile…</span></div>
@@ -350,6 +382,7 @@ async function initSync(){
       saveLocal();
       render();render27();
       try{jInit(col.doc("journal").collection("days"))}catch(e){setSync("Couldn't load journal ("+e.message+")")}
+      try{gInit(col.doc("guide").collection("sessions"))}catch(e){setSync("Couldn't load guidance ("+e.message+")")}
       if(Object.keys(dirtyM).length||dirtyY)await push();else setSync("☁️ Synced to your profile");
     })(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
   }catch(e){remote=null;setSync("Offline · saved on this device only"+(e&&e.message!=="na"?" ("+(e.code||e.message)+")":""))}
@@ -531,8 +564,8 @@ function render27(){
 }
 function flash27(m){$("sum27").textContent=m;setTimeout(render27,2500)}
 function add27(t,c,w){S.y27.items.push({id:uid(),t,c,q:w,s:0,note:""});save("y27");render27()}
-function showTab(t){tab=t;$("viewDec").classList.toggle("hide",t!=="dec");$("view27").classList.toggle("hide",t!=="y27");$("viewJ").classList.toggle("hide",t!=="jr");
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));if(t==="y27")render27();if(t==="jr")renderJ();if(t==="dec")render();window.scrollTo(0,0)}
+function showTab(t){tab=t;$("viewDec").classList.toggle("hide",t!=="dec");$("view27").classList.toggle("hide",t!=="y27");$("viewJ").classList.toggle("hide",t!=="jr");$("viewG").classList.toggle("hide",t!=="gd");
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));if(t==="y27")render27();if(t==="jr")renderJ();if(t==="dec")render();if(t==="gd")renderG();window.scrollTo(0,0)}
 $("cat27").innerHTML=CATS.map(([c,e])=>`<option value="${c}">${e} ${c}</option>`).join("");
 $("when27").innerHTML=WHENS.map(([w,r])=>`<option value="${w}">${w==="Anytime"?"Anytime":w==="Ambitious"?"🌠 Ambitious (okay if it doesn't happen this year)":w+" ("+r+")"}</option>`).join("");
 document.addEventListener("click",e=>{
@@ -640,6 +673,119 @@ document.addEventListener("click",e=>{
 $("jDate").addEventListener("change",e=>{if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){jSel=e.target.value;jEdit=null;renderJ()}});
 $("jFind").addEventListener("input",e=>{jFind=e.target.value;jShow=14;renderJ()});
 $("jText").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();jAdd()}});
+
+// ---------- Guide tab ----------
+// Each guidance is one document: data/users/<id>/guide/sessions/<id> = {id, at, feeling, src, r, savedJ?}
+const GKEY="selflove-guide-v1";
+const FEELS=["Anxious","Overthinking","Lonely","Hurt","Angry","Unmotivated","Attached to an outcome","Comparing myself","Tired","Lost","Grateful","Calm"];
+const GSRCS=[["Both","Both"],["Bhagavad Gita","Bhagavad Gita"],["Hanuman Chalisa","Hanuman Chalisa"]];
+let G=(()=>{try{const v=JSON.parse(localStorage.getItem(GKEY));if(Array.isArray(v))return v}catch(e){}return[]})();
+let remoteG=null,gSrc="Both",gCtl=null,gCur=null,sampleFn,gOff="",gMsgT=0;
+function gLocal(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}}
+function gMsg(m,keep){$("gMsg").textContent=m;clearTimeout(gMsgT);if(!keep)gMsgT=setTimeout(()=>{$("gMsg").textContent=""},4000)}
+const gErr=e=>setSync("Couldn't sync guidance · saved on this device ("+((e&&(e.code||e.message))||"unknown")+")");
+function gPush(x){if(remoteG)remoteG.doc(x.id).set(JSON.parse(JSON.stringify(x))).catch(gErr)}
+async function gInit(c){
+  try{
+    const snap=await c.get(),have=new Set();
+    (snap.docs||[]).forEach(d=>{const v=typeof d.data==="function"?d.data():d.data;if(!v)return;have.add(d.id);
+      const r=JSON.parse(JSON.stringify(v)),i=G.findIndex(x=>x.id===d.id);if(i<0)G.push(r);else if(r.savedJ&&!G[i].savedJ)G[i]=r});
+    remoteG=c;G.forEach(x=>{if(!have.has(x.id))gPush(x)});
+    G.sort((a,b)=>b.at-a.at);gLocal();renderG();
+  }catch(e){setSync("Couldn't load guidance · saved on this device ("+((e&&(e.code||e.message))||"unknown")+")")}
+}
+const str=(v,n)=>String(v==null?"":v).slice(0,n||2000);
+function gClean(r){return{acknowledge:str(r.acknowledge),
+  teachings:(Array.isArray(r.teachings)?r.teachings:[]).slice(0,4).map(t=>({source:str(t&&t.source,40),ref:str(t&&t.ref,40),original:str(t&&t.original,600),meaning:str(t&&t.meaning,1200),forYou:str(t&&t.forYou,1500)})),
+  story:r.story&&r.story.text?{title:str(r.story.title,120),text:str(r.story.text,2000)}:null,
+  practice:str(r.practice,800),affirmation:str(r.affirmation,300),care:str(r.care,800)}}
+function gPrompt(feeling,src,again){
+  const y=S.y27,m=S.months[curKey],mood=m&&m.mood[now.getDate()]?MOODS[m.mood[now.getDate()]-1]:"";
+  const from=src==="Both"?"the Bhagavad Gita and the Hanuman Chalisa":"the "+src;
+  return `You are a warm, grounded companion helping someone with self-love and emotional balance, drawing on ${from}.
+
+How they are feeling right now, in their own words:
+"""
+${feeling.slice(0,4000)}
+"""
+${mood?`Mood they logged today: ${mood}\n`:""}${y.theme||y.vision?`Their intention for the coming year (background only; mention it only if it genuinely helps): theme "${y.theme.slice(0,100)}". ${y.vision.slice(0,800)}\n`:""}${again?"They asked for another perspective, so choose different verses from the most obvious ones.\n":""}
+Guidelines:
+- Acknowledge the feeling first in 1-2 warm, specific sentences. No toxic positivity, no lecturing.
+- Choose 2 or 3 teachings from ${from} that genuinely fit this feeling.${src==="Both"?" Use both texts where it fits naturally.":""}
+- Accuracy matters more than anything. Use only verses you are confident of, with the correct reference: Bhagavad Gita as chapter.verse (e.g. "2.47"); Hanuman Chalisa as "Doha 1", "Chaupai 13" and so on. For "original", give a short Roman transliteration (a line or two, not the whole verse). Give a faithful plain-English meaning. Never invent or misattribute a verse; if you are unsure of the exact wording, leave "original" empty and give only the meaning.
+- For each, explain in 2-3 sentences how it applies to exactly what they wrote ("forYou").
+- Add one short story from the tradition (3-5 sentences) that mirrors their situation, for example Arjuna's despair on the battlefield, Hanuman's leap to Lanka, or Hanuman forgetting his own strength until Jambavan reminds him.
+- Give one small, concrete practice they can do today in under 10 minutes.
+- End with a one-line affirmation in the first person.
+- Speak to them as "you". Be respectful of the faith; don't preach or promise outcomes.
+- If they mention self-harm, suicide or feeling unsafe, set "care" to a brief, gentle message urging them to reach out right now to someone they trust, or to the Tele-MANAS helpline (call 14416 in India) or local emergency services. Otherwise set "care" to "".
+
+Reply with only JSON in exactly this shape:
+{"acknowledge":"...","teachings":[{"source":"Bhagavad Gita or Hanuman Chalisa","ref":"2.47","original":"...","meaning":"...","forYou":"..."}],"story":{"title":"...","text":"..."},"practice":"...","affirmation":"...","care":""}`}
+function gCard(x,cur){const r=x.r;
+  return `${r.care?`<div class="care">💛 ${esc(r.care)}</div>`:""}<p class="ack">${esc(r.acknowledge)}</p>`
+   +r.teachings.map(t=>`<div class="tch"><div class="src">${esc(t.source)}${t.ref?" · "+esc(t.ref):""}</div>${t.original?`<div class="orig">${esc(t.original)}</div>`:""}<div>${esc(t.meaning)}</div>${t.forYou?`<div class="fy"><b>For you:</b> ${esc(t.forYou)}</div>`:""}</div>`).join("")
+   +(r.story?`<div class="tch"><div class="src">A story</div><div style="font-weight:600;margin-top:6px">${esc(r.story.title)}</div><div class="story">${esc(r.story.text)}</div></div>`:"")
+   +(r.practice?`<div class="tch"><div class="src">Try today</div><div style="margin-top:6px">${esc(r.practice)}</div></div>`:"")
+   +(r.affirmation?`<div class="aff">“${esc(r.affirmation)}”</div>`:"")
+   +`<div class="btns"><button class="btn${x.savedJ?" ghost":""}" data-gj="${x.id}"${x.savedJ?" disabled":""}>${x.savedJ?"Saved to journal ✓":"📓 Save to journal"}</button>${cur?`<button class="btn ghost" id="gAgain">🔄 Another perspective</button>`:""}<button class="x" data-gdel="${x.id}" title="Delete">×</button></div>`}
+const gWhen=at=>new Date(at).toLocaleDateString(undefined,{day:"numeric",month:"short"})+", "+jTime(at);
+function renderG(){
+  const busy=!!gCtl,txt=$("gText").value.toLowerCase();
+  $("gFeels").innerHTML=FEELS.map(f=>`<button class="chip${txt.includes(f.toLowerCase())?" on":""}" data-gf="${esc(f)}">${esc(f)}</button>`).join("");
+  $("gSrcs").innerHTML=GSRCS.map(([k,l])=>`<button class="chip${gSrc===k?" on":""}" data-gs="${k}">${l}</button>`).join("");
+  $("gAsk").disabled=busy||sampleFn===null||!!gOff;$("gAsk").textContent=busy?"Reflecting…":"Guide me 🙏";
+  $("gStop").classList.toggle("hide",!busy);
+  if(sampleFn===null&&!busy)gMsg("Guidance works when this page is opened in Claude (the app or claude.ai).",1);
+  else if(gOff)gMsg(gOff,1);
+  if(!busy)$("gOut").innerHTML=gCur?`<div class="card">${gCard(gCur,true)}</div>`:"";
+  const past=G.filter(x=>!gCur||x.id!==gCur.id);
+  $("gPast").innerHTML=!past.length?`<div class="sub" style="padding:10px 0">Guidance you receive is saved here.</div>`
+    :past.map(x=>`<details class="gp"><summary><span class="what">${esc(x.feeling)}</span><span class="when">${esc(gWhen(x.at))}</span></summary><div style="margin-top:8px">${gCard(x,false)}</div></details>`).join("");
+}
+async function gAsk(again){
+  const f=(again&&gCur?gCur.feeling:$("gText").value).trim();
+  if(!f){$("gText").focus();gMsg("Write a few words about how you're feeling first ✍️");return}
+  if(!sampleFn||gCtl)return;
+  const ctl=new AbortController();gCtl=ctl;renderG();
+  $("gOut").innerHTML=`<div class="card"><div class="sub">🙏 Reflecting on what you shared… this can take up to a minute.</div></div>`;
+  try{
+    const r=await sampleFn.json(gPrompt(f,gSrc,again),{signal:ctl.signal,cache:false});
+    if(!r||!Array.isArray(r.teachings)||!r.teachings.length)throw{code:"invalid_json"};
+    const x={id:Date.now().toString(36)+uid(),at:Date.now(),feeling:f,src:gSrc,r:gClean(r)};
+    G.unshift(x);gLocal();gPush(x);gCur=x;if(!again)$("gText").value="";
+  }catch(e){
+    const c=e&&e.code;
+    if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c))gOff="Claude isn't available for this page right now. You can allow it from the page's permissions and reload.";
+    else if(c==="rate_limited")gMsg("Too many requests right now. Try again in a little while.");
+    else if(c==="refused")gMsg("Claude couldn't answer that. Try putting it differently.");
+    else if(c!=="cancelled")gMsg("Something went wrong. Try again.");
+  }finally{if(gCtl===ctl)gCtl=null;renderG()}
+}
+function gToJournal(x){const k=todayKey(),r=x.r;
+  const text=`How I felt: ${x.feeling}\n\n`+r.teachings.map(t=>`🙏 ${t.source}${t.ref?" "+t.ref:""}: ${t.meaning}`).join("\n")
+    +(r.practice?`\n\nPractice: ${r.practice}`:"")+(r.affirmation?`\n“${r.affirmation}”`:"");
+  J[k]=J[k]&&Array.isArray(J[k].entries)?J[k]:{entries:[],upd:0};
+  J[k].entries=J[k].entries.concat([{id:uid(),at:Date.now(),text}]);jTouch(k);
+  x.savedJ=1;gLocal();gPush(x);renderG();gMsg("Saved to today's journal ✓")}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id==="gAsk"){gAsk(false);return}
+  if(t.id==="gAgain"){gAsk(true);return}
+  if(t.id==="gStop"){if(gCtl)gCtl.abort();return}
+  if(t.dataset.gs){gSrc=t.dataset.gs;renderG();return}
+  if(t.dataset.gf){const ta=$("gText"),f=t.dataset.gf,v=ta.value;
+    const re=new RegExp("(^|,\\s*)"+f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=,|$)","i");
+    ta.value=re.test(v)?v.replace(re,"").replace(/^,\s*/,""):(v.trim()?v.replace(/\s*$/,"")+", ":"")+f;renderG();return}
+  if(t.dataset.gj){const x=G.find(z=>z.id===t.dataset.gj);if(x&&!x.savedJ)gToJournal(x);return}
+  if(t.dataset.gdel){if(t.dataset.armed){const id=t.dataset.gdel;G=G.filter(x=>x.id!==id);if(gCur&&gCur.id===id)gCur=null;gLocal();
+      if(remoteG)remoteG.doc(id).delete().catch(gErr);renderG()}
+    else{t.dataset.armed=1;t.textContent="delete?";t.style.fontSize="12px";setTimeout(()=>{if(t.isConnected)renderG()},2500)}return}
+});
+$("gText").addEventListener("input",()=>{const txt=$("gText").value.toLowerCase();document.querySelectorAll("#gFeels .chip").forEach(b=>b.classList.toggle("on",txt.includes(b.dataset.gf.toLowerCase())))});
+(async()=>{try{sampleFn=window.claude?await claude.use("sample"):null}catch(e){sampleFn=null}renderG()})();
+
+renderG();
 renderJ();
 render27();
 setMonth(mk);
