@@ -8,6 +8,7 @@ Open `index.html` in a browser, with `scriptures.js` next to it. No build step, 
 ## Storage
 - **Outside Claude:** saves to the browser's `localStorage` (key `selflove-dec-v2`) on that device only. The footer shows "Offline · saved on this device only".
 - **Inside a Claude artifact (Pro and above):** the page calls `claude.use("db")` and syncs to the signed-in user's private store: one doc per month under `tracker/months/<YYYY-MM>` (the old `state` doc, December before months existed, is migrated into `2026-12` and left in place as a backup), doc `y27` (2027 tab), and one doc per day under `journal/days/<YYYY-MM-DD>` (journal), one doc per guidance under `guide/sessions/<id>`, reading prefs in `reading` ({bm, last, lang}) and saved verse explanations under `reading/explain/<verseId>`. Local fallbacks: `localStorage` keys `selflove-journal-v1`, `selflove-guide-v1`, `selflove-read-v1` and `selflove-explain-v1`. See `initSync()`, `save()` and `push()`.
+- **Themes:** the ✦ button by the title picks Original, Temple dawn, Lotus, Moonlight or Diya night. The choice is kept per device in `localStorage` key `selflove-theme`.
 - To sync elsewhere, replace the `remote`/`remoteY` `.get()` / `.set()` calls in `initSync()`/`push()` with your own backend (e.g. Supabase, Firebase).
 
 ## Data shape
