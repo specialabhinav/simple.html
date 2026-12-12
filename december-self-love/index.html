@@ -145,6 +145,9 @@ details.gp{border-top:1px solid var(--line);padding:10px 0}
 .abar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .abar .btn{padding:8px 14px;border-radius:99px;white-space:nowrap;flex:0 0 auto}
 .abar.hide{display:none}
+.totop{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:19;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:18px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.12);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s,bottom .2s;touch-action:manipulation}
+.totop.show{opacity:.92;pointer-events:auto;transform:none}
+body.aud .totop{bottom:calc(72px + env(safe-area-inset-bottom))}
 .tch.playing,.vodbox.playing{background:var(--rose2);border-radius:12px;margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
 .vin{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-top:10px}
 details.gp summary{list-style:none;display:flex;gap:8px;align-items:baseline}
@@ -299,6 +302,7 @@ details.gp summary .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellips
   </div>
 
   <div class="footer">Be gentle. Missing a day doesn't break anything — you just begin again. 🤍<br><span id="sync">Connecting to your profile…</span></div>
+  <button class="totop" id="toTop" aria-label="Back to top">↑</button>
   <div class="abar hide" id="audioBar"><span id="abTxt"></span><button class="btn" data-wstop="1">■ Stop</button></div>
 </div>
 
@@ -897,7 +901,7 @@ function renderPlay(){
   document.querySelectorAll(".vs,[data-pkey]").forEach(el=>el.classList.toggle("playing",(el.dataset.pkey||el.dataset.v)===playing));
   document.querySelectorAll("[data-vplay]").forEach(b=>{b.textContent=b.dataset.vplay===playing?"■ Stop":"🔊 Listen"});
   const v=playing&&VBY[playing],ad=playing&&!v&&ADHOC[playing];
-  $("audioBar").classList.toggle("hide",!v&&!ad);
+  $("audioBar").classList.toggle("hide",!v&&!ad);document.body.classList.toggle("aud",!!(v||ad));
   if(v||ad)$("abTxt").textContent="🔊 "+(v?(v.book==="gita"?"Gita "+v.ref:v.label):ad.label||"Verse");
   const key=wBook!=="chalisa"?"":playAll?"all":"idle|"+W.last;
   if(key===wPlayKey)return;wPlayKey=key;
@@ -958,7 +962,7 @@ function renderW(){
   $("wRead").classList.toggle("hide",wSub!=="read");$("wGuide").classList.toggle("hide",wSub!=="guide");
   if(wSub!=="read")return;
   const vd=vodVerse();
-  $("vod").innerHTML=vd?`<div class="tag">Verse of the day</div><div class="src">${esc(vLabel(vd))}</div><div class="dv">${esc(vd.sa)}</div><div class="vm${W.lang==="hi"?" hi":""}">${esc(W.lang==="hi"?vd.hi:vd.en)}</div><div class="vact"><button class="pill" data-vplay="${vd.id}">🔊 Listen</button><button class="pill" data-vgo="${vd.id}">Open with explanation →</button></div>`:"";
+  $("vod").innerHTML=vd?`<div class="tag">Verse of the day</div><div class="src">${esc(vLabel(vd))}</div><div class="dv">${esc(vd.sa)}</div><div class="vm${W.lang==="hi"?" hi":""}">${esc(W.lang==="hi"?vd.hi:vd.en)}</div>${EX[vd.id]?exHTML(EX[vd.id]):""}<div class="vact"><button class="pill" data-vplay="${vd.id}">🔊 Listen</button>${exBtn(vd.id)}<button class="pill" data-vbm="${vd.id}">${W.bm.includes(vd.id)?"★ Saved":"☆ Save"}</button>${wNote[vd.id]?`<span class="sub" style="align-self:center">${esc(wNote[vd.id])}</span>`:""}</div>`:"";
   const nb=W.bm.length;
   $("wBooks").innerHTML=[["chalisa","Hanuman Chalisa"],["gita","Bhagavad Gita"],["saved",`★ Saved${nb?" ("+nb+")":""}`]].map(([k,l])=>`<button class="chip${wBook===k?" on":""}" data-wbook="${k}">${l}</button>`).join("");
   $("wLang").innerHTML=[["en","English"],["hi","हिंदी"]].map(([k,l])=>`<button class="chip${W.lang===k?" on":""}" data-wlang="${k}">${l}</button>`).join("");
@@ -987,9 +991,11 @@ document.addEventListener("click",e=>{
   if(t.dataset.vplay){const id=t.dataset.vplay;if(playing===id)stopAudio();else playVerses([id],false);return}
   if(t.dataset.wall){const ids=SCR.chalisa.map(v=>v.id);playVerses(ids.slice(Math.max(0,ids.indexOf(t.dataset.wall))),true);return}
   if(t.dataset.wstop){stopAudio();return}
+  if(t.id==="toTop"){window.scrollTo({top:0,behavior:"smooth"});return}
   if(t.dataset.vex){explain(t.dataset.vex);return}
 });
 
+{let tk=0;const tt=()=>{tk=0;$("toTop").classList.toggle("show",window.scrollY>innerHeight*1.2)};addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(tt)},{passive:true})}
 renderW();
 renderG();
 renderJ();
