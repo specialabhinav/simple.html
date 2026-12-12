@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>December · Coming Home to Myself</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#faf5ef;--card:#fffdfa;--ink:#2e2622;--mute:#8a7d74;--line:#eadfd3;--rose:#c8665b;--rose2:#f3d9d3;--sage:#6f8f72;--sage2:#dde8dc;--gold:#d9a441}
 @media (prefers-color-scheme:dark){:root{--bg:#1d1816;--card:#262020;--ink:#f1e8e0;--mute:#a1948a;--line:#3a312d;--rose:#e0877c;--rose2:#4a2f2b;--sage:#8fb092;--sage2:#2c3a2d;--gold:#e5b95c}}
@@ -123,6 +123,28 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .care{background:var(--rose2);border-radius:12px;padding:12px;margin:8px 0;font-weight:500}
 .aff{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:18px;text-align:center;margin:16px 0 4px}
 details.gp{border-top:1px solid var(--line);padding:10px 0}
+.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
+.seg button{flex:1;border:0;background:none;color:var(--mute);padding:9px 4px;border-radius:10px;font:500 14px Inter;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.dv{font-family:"Noto Serif Devanagari","Kohinoor Devanagari",serif;font-size:19px;line-height:1.75;white-space:pre-line;margin:6px 0 2px}
+.tr{font-family:Inter,system-ui,sans-serif;font-style:italic;font-size:13.5px;line-height:1.5;color:var(--mute);white-space:pre-line}
+.vm{margin-top:8px;font-size:14.5px}
+.vm.hi{font-family:"Noto Serif Devanagari","Kohinoor Devanagari",serif;font-size:15.5px;line-height:1.7}
+.vs{border-top:1px solid var(--line);padding:14px 0;transition:background .3s}
+.vs:first-child{border-top:0}
+.vs.playing{background:var(--rose2);border-radius:12px;margin:0 -10px;padding:14px 10px;border-top-color:transparent}
+.vs.flash{background:var(--sage2);border-radius:12px;margin:0 -10px;padding:14px 10px}
+.vh{display:flex;align-items:center;gap:8px}
+.star{border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute);padding:2px 6px;line-height:1}
+.star.on{color:var(--gold)}
+.vact{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vact .pill{padding:6px 11px;font-size:12.5px}
+.ex{background:var(--bg);border-radius:12px;padding:12px;margin-top:10px;font-size:14px}
+.ex .src{margin-bottom:4px}
+.abar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 6px 6px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);font-size:13.5px}
+.abar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.abar .btn{padding:8px 14px;border-radius:99px;white-space:nowrap;flex:0 0 auto}
+.abar.hide{display:none}
 details.gp summary{list-style:none;display:flex;gap:8px;align-items:baseline}
 details.gp summary::-webkit-details-marker{display:none}
 details.gp summary .when{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -138,7 +160,7 @@ details.gp summary .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellips
     </div>
   </div>
 
-  <div class="tabs"><button class="tab on" data-tab="dec" id="tabM">December</button><button class="tab" data-tab="y27">2027 ✨</button><button class="tab" data-tab="jr">Journal 📓</button><button class="tab" data-tab="gd">Guide 🙏</button></div>
+  <div class="tabs"><button class="tab on" data-tab="dec" id="tabM">December</button><button class="tab" data-tab="y27">2027 ✨</button><button class="tab" data-tab="jr">Journal 📓</button><button class="tab" data-tab="gd">Wisdom 🙏</button></div>
 
   <div id="viewDec">
   <div class="card">
@@ -155,6 +177,7 @@ details.gp summary .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellips
     <div class="tag">Today's thought</div>
     <q id="quote"></q>
     <div class="nudge" id="nudge"></div>
+    <div class="nudge" id="vodLine"></div>
   </div>
 
   <div class="card">
@@ -240,6 +263,20 @@ details.gp summary .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellips
   </div>
 
   <div id="viewG" class="hide">
+    <div class="seg"><button data-wsub="read">📖 Read</button><button data-wsub="guide">🙏 Guide me</button></div>
+    <div id="wRead">
+      <div class="card quote" id="vod"></div>
+      <div class="card">
+        <div class="chips" id="wBooks"></div>
+        <div class="row" style="margin-top:12px;gap:8px"><span class="sub">Meaning in</span><div class="chips" id="wLang" style="margin-top:0"></div></div>
+        <div class="chips" id="wThemes"></div>
+        <div class="btns" id="wPlay" style="margin-top:12px"></div>
+        <div class="sub hide" id="wAudioNote" style="margin-top:8px"></div>
+        <div id="wList" style="margin-top:6px"></div>
+      </div>
+      <div class="hint" style="text-align:center;margin-top:10px">Meanings are plain-language renderings. For study, check a trusted translation.</div>
+    </div>
+    <div id="wGuide" class="hide">
     <div class="card quote">
       <div class="tag">Bhagavad Gita · Hanuman Chalisa</div>
       <h2>How am I feeling?</h2>
@@ -256,11 +293,14 @@ details.gp summary .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellips
       <div id="gPast"></div>
     </div>
     <div class="hint" style="text-align:center;margin-top:10px">Verses come from Claude's knowledge. Check a trusted translation for exact wording.</div>
+    </div>
   </div>
 
   <div class="footer">Be gentle. Missing a day doesn't break anything — you just begin again. 🤍<br><span id="sync">Connecting to your profile…</span></div>
+  <div class="abar hide" id="audioBar"><span id="abTxt"></span><button class="btn" data-wstop="1">■ Stop</button></div>
 </div>
 
+<script src="scriptures.js"></script>
 <script>
 window.addEventListener("error",e=>{const el=document.getElementById("sync");if(el)el.textContent="⚠️ Error: "+(e.message||"unknown")});
 window.addEventListener("unhandledrejection",e=>{const el=document.getElementById("sync");if(el)el.textContent="⚠️ Error: "+((e.reason&&(e.reason.message||e.reason.code))||e.reason)});
@@ -383,6 +423,7 @@ async function initSync(){
       render();render27();
       try{jInit(col.doc("journal").collection("days"))}catch(e){setSync("Couldn't load journal ("+e.message+")")}
       try{gInit(col.doc("guide").collection("sessions"))}catch(e){setSync("Couldn't load guidance ("+e.message+")")}
+      try{wInit(col.doc("reading"))}catch(e){setSync("Couldn't load reading ("+e.message+")")}
       if(Object.keys(dirtyM).length||dirtyY)await push();else setSync("☁️ Synced to your profile");
     })(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
   }catch(e){remote=null;setSync("Offline · saved on this device only"+(e&&e.message!=="na"?" ("+(e.code||e.message)+")":""))}
@@ -473,6 +514,7 @@ function render(){
   const qi=((tday||sel)-1)%QUOTES.length;
   $("quote").textContent="“"+(kparts(mk)[1]!==11&&qi>=29?QEND[qi-29]:QUOTES[qi])+"”";
   $("nudge").textContent=NUDGES[qi%NUDGES.length];
+  {const v=vodVerse();$("vodLine").innerHTML=v?`📖 <b>Verse of the day</b> · ${esc(vLabel(v))}: ${esc(v.en)} <button class="lk" data-vgo="${v.id}">Read →</button>`:""}
   $("gHead").textContent=mlong(mk)+" goals";
   $("moodHead").textContent="Mood across "+mlong(mk);
   $("days").innerHTML=Array.from({length:L},(_,i)=>{const d=i+1;const full=n>0&&anyOn(d)===n;
@@ -565,7 +607,7 @@ function render27(){
 function flash27(m){$("sum27").textContent=m;setTimeout(render27,2500)}
 function add27(t,c,w){S.y27.items.push({id:uid(),t,c,q:w,s:0,note:""});save("y27");render27()}
 function showTab(t){tab=t;$("viewDec").classList.toggle("hide",t!=="dec");$("view27").classList.toggle("hide",t!=="y27");$("viewJ").classList.toggle("hide",t!=="jr");$("viewG").classList.toggle("hide",t!=="gd");
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));if(t==="y27")render27();if(t==="jr")renderJ();if(t==="dec")render();if(t==="gd")renderG();window.scrollTo(0,0)}
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));if(t==="y27")render27();if(t==="jr")renderJ();if(t==="dec")render();if(t==="gd"){renderG();renderW()}window.scrollTo(0,0)}
 $("cat27").innerHTML=CATS.map(([c,e])=>`<option value="${c}">${e} ${c}</option>`).join("");
 $("when27").innerHTML=WHENS.map(([w,r])=>`<option value="${w}">${w==="Anytime"?"Anytime":w==="Ambitious"?"🌠 Ambitious (okay if it doesn't happen this year)":w+" ("+r+")"}</option>`).join("");
 document.addEventListener("click",e=>{
@@ -724,7 +766,7 @@ Reply with only JSON in exactly this shape:
 {"acknowledge":"...","teachings":[{"source":"Bhagavad Gita or Hanuman Chalisa","ref":"2.47","original":"...","meaning":"...","forYou":"..."}],"story":{"title":"...","text":"..."},"practice":"...","affirmation":"...","care":""}`}
 function gCard(x,cur){const r=x.r;
   return `${r.care?`<div class="care">💛 ${esc(r.care)}</div>`:""}<p class="ack">${esc(r.acknowledge)}</p>`
-   +r.teachings.map(t=>`<div class="tch"><div class="src">${esc(t.source)}${t.ref?" · "+esc(t.ref):""}</div>${t.original?`<div class="orig">${esc(t.original)}</div>`:""}<div>${esc(t.meaning)}</div>${t.forYou?`<div class="fy"><b>For you:</b> ${esc(t.forYou)}</div>`:""}</div>`).join("")
+   +r.teachings.map(t=>{const vid=refToVid(t.source,t.ref);return `<div class="tch"><div class="src">${esc(t.source)}${t.ref?" · "+esc(t.ref):""}</div>${t.original?`<div class="orig">${esc(t.original)}</div>`:""}<div>${esc(t.meaning)}</div>${t.forYou?`<div class="fy"><b>For you:</b> ${esc(t.forYou)}</div>`:""}${vid?`<div class="vact"><button class="pill" data-vgo="${vid}">📖 Read this verse</button></div>`:""}</div>`}).join("")
    +(r.story?`<div class="tch"><div class="src">A story</div><div style="font-weight:600;margin-top:6px">${esc(r.story.title)}</div><div class="story">${esc(r.story.text)}</div></div>`:"")
    +(r.practice?`<div class="tch"><div class="src">Try today</div><div style="margin-top:6px">${esc(r.practice)}</div></div>`:"")
    +(r.affirmation?`<div class="aff">“${esc(r.affirmation)}”</div>`:"")
@@ -783,8 +825,155 @@ document.addEventListener("click",e=>{
     else{t.dataset.armed=1;t.textContent="delete?";t.style.fontSize="12px";setTimeout(()=>{if(t.isConnected)renderG()},2500)}return}
 });
 $("gText").addEventListener("input",()=>{const txt=$("gText").value.toLowerCase();document.querySelectorAll("#gFeels .chip").forEach(b=>b.classList.toggle("on",txt.includes(b.dataset.gf.toLowerCase())))});
-(async()=>{try{sampleFn=window.claude?await claude.use("sample"):null}catch(e){sampleFn=null}renderG()})();
+(async()=>{await null; // let the rest of the script finish setting up first
+  try{sampleFn=window.claude?await claude.use("sample"):null}catch(e){sampleFn=null}renderG();renderW()})();
 
+// ---------- Wisdom › Read ----------
+// Prefs: data/users/<id>/reading = {bm:[verseIds], last, lang, upd}; explanations: reading/explain/<verseId> = {id, at, lang, r}
+const SCR=window.SCRIPTURES||{chalisa:[],gita:[],themes:[]};
+const VBY={};SCR.chalisa.forEach(v=>{v.book="chalisa";VBY[v.id]=v});SCR.gita.forEach(v=>{v.book="gita";VBY[v.id]=v});
+const VALL=[...SCR.chalisa,...SCR.gita];
+const vLabel=v=>v.book==="gita"?"Gita "+v.ref:"Chalisa · "+v.label;
+function refToVid(src,ref){src=String(src||"").toLowerCase();ref=String(ref||"").toLowerCase();let m;
+  if(src.includes("gita")&&(m=ref.match(/(\d+)\s*[.:]\s*(\d+)/)))return VBY["g"+(+m[1])+"."+(+m[2])]?"g"+(+m[1])+"."+(+m[2]):null;
+  if(src.includes("chalisa")){if((m=ref.match(/chaupa\w*\s*(\d+)/)))return VBY["c"+(+m[1])]?"c"+(+m[1]):null;
+    if(ref.includes("closing"))return"cd3";if((m=ref.match(/doha\s*(\d+)/)))return VBY["cd"+(+m[1])]?"cd"+(+m[1]):null}
+  return null}
+const dayNum=()=>Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(2026,0,1))/864e5);
+const vodVerse=()=>VALL.length?VALL[((dayNum()*7)%VALL.length+VALL.length)%VALL.length]:null;
+const WKEY="selflove-read-v1",EKEY="selflove-explain-v1";
+let W=(()=>{try{const v=JSON.parse(localStorage.getItem(WKEY));if(v&&typeof v==="object")return v}catch(e){}return{}})();
+W.bm=Array.isArray(W.bm)?W.bm:[];W.lang=W.lang==="hi"?"hi":"en";W.last=VBY[W.last]?W.last:"cd1";
+let EX=(()=>{try{const v=JSON.parse(localStorage.getItem(EKEY));if(v&&typeof v==="object")return v}catch(e){}return{}})();
+let remoteW=null,remoteE=null,wTimer=0,wBook="chalisa",wTheme="all",wSub=(()=>{try{return localStorage.getItem("selflove-wsub")||"read"}catch(e){return"read"}})(),exBusy={};
+function wLocal(){try{localStorage.setItem(WKEY,JSON.stringify(W));localStorage.setItem(EKEY,JSON.stringify(EX))}catch(e){}}
+const wErr=e=>setSync("Couldn't sync reading · saved on this device ("+((e&&(e.code||e.message))||"unknown")+")");
+function wSave(){W.upd=Date.now();wLocal();if(!remoteW)return;clearTimeout(wTimer);
+  wTimer=setTimeout(()=>remoteW.set(JSON.parse(JSON.stringify({bm:W.bm,last:W.last,lang:W.lang,upd:W.upd}))).catch(wErr),800)}
+async function wInit(ref){
+  try{
+    const snap=await ref.get(),ec=ref.collection("explain");
+    const ex=typeof snap.exists==="function"?snap.exists():snap.exists;
+    const r=ex===false?null:JSON.parse(JSON.stringify((typeof snap.data==="function"?snap.data():snap.data)||null));
+    remoteW=ref;
+    if(r&&(r.upd||0)>=(W.upd||0)){W.bm=Array.isArray(r.bm)?r.bm.filter(id=>VBY[id]):[];W.lang=r.lang==="hi"?"hi":"en";W.last=VBY[r.last]?r.last:W.last;W.upd=r.upd}
+    else if(W.upd)wSave();
+    const es=await ec.get(),have=new Set();
+    (es.docs||[]).forEach(d=>{const v=typeof d.data==="function"?d.data():d.data;if(!v)return;have.add(d.id);
+      const x=JSON.parse(JSON.stringify(v));if(!EX[d.id]||(x.at||0)>=(EX[d.id].at||0))EX[d.id]=x});
+    remoteE=ec;Object.keys(EX).forEach(id=>{if(!have.has(id))ec.doc(id).set(JSON.parse(JSON.stringify(EX[id]))).catch(wErr)});
+    wLocal();renderW();
+  }catch(e){setSync("Couldn't load reading · saved on this device ("+((e&&(e.code||e.message))||"unknown")+")")}
+}
+// ----- audio (the device's own voices: Hindi for the original, English or Hindi for the meaning) -----
+const synth=window.speechSynthesis||null;
+let voices=[],playQ=[],playing=null,playAll=false,ptok=0;
+function loadVoices(){try{voices=synth?synth.getVoices():[]}catch(e){voices=[]}}
+if(synth){loadVoices();try{synth.addEventListener("voiceschanged",()=>{loadVoices();renderW()})}catch(e){}}
+const findVoice=pre=>voices.find(v=>String(v.lang||"").toLowerCase().replace("_","-").startsWith(pre));
+const hasHindi=()=>!!findVoice("hi");
+function utter(text,lang,rate){const u=new SpeechSynthesisUtterance(text);
+  const v=lang==="hi"?findVoice("hi"):(findVoice("en-in")||findVoice("en"));u.lang=lang==="hi"?"hi-IN":(v?v.lang:"en-IN");if(v)u.voice=v;u.rate=rate;return u}
+const forSpeech=t=>String(t).replace(/[॥।]/g,", ").replace(/\n/g," ").replace(/-/g," ");
+function playVerses(ids,all){stopAudio(true);if(!synth){$("wAudioNote").textContent="Read-aloud isn't available in this browser.";$("wAudioNote").classList.remove("hide");return}
+  playQ=ids.slice();playAll=!!all;nextVerse(ptok)}
+function nextVerse(tok){if(tok!==ptok)return;const id=playQ.shift();
+  if(!id){playing=null;playAll=false;renderPlay();return}
+  playing=id;if(VBY[id].book==="chalisa"){W.last=id;wSave()}renderPlay();
+  const el=$("v-"+id);if(el&&playAll)el.scrollIntoView({behavior:"smooth",block:"center"});
+  const v=VBY[id],a=utter(forSpeech(v.sa),"hi",0.85),b=utter(W.lang==="hi"?v.hi:v.en,W.lang,0.95);
+  b.onend=()=>nextVerse(tok);b.onerror=()=>nextVerse(tok);
+  try{synth.speak(a);synth.speak(b)}catch(e){playing=null;renderPlay()}}
+function stopAudio(quiet){ptok++;playQ=[];playing=null;playAll=false;try{if(synth)synth.cancel()}catch(e){}if(!quiet)renderPlay()}
+function renderPlay(){
+  document.querySelectorAll(".vs").forEach(el=>{const id=el.dataset.v,on=id===playing;el.classList.toggle("playing",on);
+    const b=el.querySelector("[data-vplay]");if(b)b.textContent=on?"■ Stop":"🔊 Listen"});
+  const v=playing&&VBY[playing];
+  $("audioBar").classList.toggle("hide",!v);
+  if(v)$("abTxt").textContent="🔊 "+(v.book==="gita"?"Gita "+v.ref:v.label);
+  const key=wBook!=="chalisa"?"":playAll?"all":"idle|"+W.last;
+  if(key===wPlayKey)return;wPlayKey=key;
+  $("wPlay").innerHTML=!key?"":playAll?`<span class="sub">Reading the Chalisa aloud. Use ■ Stop at the bottom to pause; you can continue later.</span>`
+    :`<button class="btn" data-wall="cd1">▶ Read aloud from the start</button>${W.last!=="cd1"?`<button class="btn ghost" data-wall="${W.last}">▶ Continue from ${esc(VBY[W.last].label)}</button>`:""}`;
+}
+let wPlayKey=null;
+// ----- explain with an example (Claude) -----
+function exPrompt(v){const y=S.y27,hi=W.lang==="hi";
+  return `You help someone understand a verse in a warm, practical way, for their self-love and inner steadiness.
+
+Verse: ${v.book==="gita"?"Bhagavad Gita "+v.ref:"Hanuman Chalisa, "+v.label}
+Original: ${v.sa.replace(/\n/g," / ")}
+Transliteration: ${v.tr.replace(/\n/g," / ")}
+Meaning: ${v.en}
+${y.theme||y.vision?`Their intention for the coming year (use only if it genuinely connects): theme "${y.theme.slice(0,100)}". ${y.vision.slice(0,800)}\n`:""}
+Write in ${hi?"Hindi (Devanagari script), simple and conversational":"English, simple and conversational"}.
+- "simple": the verse's message in 1-2 everyday sentences. Stay faithful to the verse; don't add claims it doesn't make.
+- "example": a short, modern, relatable situation (3-5 sentences) showing the verse in action, e.g. at work, in a friendship, with family, or alone with one's thoughts.
+- "forYou": 1-2 sentences on how they could carry it today, speaking to them as "you".
+- "practice": one small thing to try today, under 10 minutes.
+Respectful of the faith; no preaching.
+
+Reply with only JSON: {"simple":"...","example":{"title":"...","text":"..."},"forYou":"...","practice":"..."}`}
+async function explain(id){const v=VBY[id];if(!v||exBusy[id])return;
+  if(!sampleFn){wFlash(id,sampleFn===null?"Explanations work when this page is opened in Claude.":"Connecting to Claude… try again in a moment.");return}
+  const ctl=new AbortController();exBusy[id]=ctl;renderW();
+  try{const r=await sampleFn.json(exPrompt(v),{signal:ctl.signal,cache:false});
+    if(!r||!r.example||!r.example.text)throw{code:"invalid_json"};
+    EX[id]={id,at:Date.now(),lang:W.lang,r:{simple:str(r.simple,800),example:{title:str(r.example.title,120),text:str(r.example.text,1500)},forYou:str(r.forYou,800),practice:str(r.practice,600)}};
+    if(v.book==="chalisa")W.last=id;wSave();
+    if(remoteE)remoteE.doc(id).set(JSON.parse(JSON.stringify(EX[id]))).catch(wErr);
+  }catch(e){const c=e&&e.code;
+    if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c))wFlash(id,"Claude isn't available for this page right now.");
+    else if(c==="rate_limited")wFlash(id,"Too many requests right now. Try again in a little while.");
+    else if(c!=="cancelled")wFlash(id,"Couldn't get an explanation. Try again.");
+  }finally{delete exBusy[id];renderW()}}
+let wNote={};
+function wFlash(id,m){wNote[id]=m;renderW();setTimeout(()=>{if(wNote[id]===m){delete wNote[id];renderW()}},4000)}
+function verseHTML(v){const id=v.id,x=EX[id],busy=!!exBusy[id],on=W.bm.includes(id),hi=W.lang==="hi";
+  return `<div class="vs${playing===id?" playing":""}" id="v-${id}" data-v="${id}"><div class="vh"><span class="src grow">${esc(v.book==="gita"?"Bhagavad Gita · "+v.ref:v.label)}</span><button class="star${on?" on":""}" data-vbm="${id}" aria-label="${on?"Remove bookmark":"Bookmark"}">${on?"★":"☆"}</button></div>
+    <div class="dv" lang="${v.book==="gita"?"sa":"hi"}">${esc(v.sa)}</div><div class="tr">${esc(v.tr)}</div>
+    <div class="vm${hi?" hi":""}" lang="${hi?"hi":"en"}">${esc(hi?v.hi:v.en)}</div>
+    ${x?`<div class="ex"><div class="src">In everyday life</div>${x.r.simple?`<div>${esc(x.r.simple)}</div>`:""}<div style="font-weight:600;margin-top:8px">${esc(x.r.example.title)}</div><div style="margin-top:2px">${esc(x.r.example.text)}</div>${x.r.forYou?`<div class="fy"><b>For you:</b> ${esc(x.r.forYou)}</div>`:""}${x.r.practice?`<div class="fy"><b>Try today:</b> ${esc(x.r.practice)}</div>`:""}</div>`:""}
+    <div class="vact"><button class="pill" data-vplay="${id}">${playing===id?"■ Stop":"🔊 Listen"}</button>
+    <button class="pill" data-vex="${id}"${busy||sampleFn===null?" disabled":""}>${busy?"✨ Writing an example…":x?"↻ Another example":"✨ Explain with an example"}</button>
+    ${wNote[id]?`<span class="sub" style="align-self:center">${esc(wNote[id])}</span>`:""}</div></div>`}
+function renderW(){
+  $("viewG").querySelectorAll("[data-wsub]").forEach(b=>b.classList.toggle("on",b.dataset.wsub===wSub));
+  $("wRead").classList.toggle("hide",wSub!=="read");$("wGuide").classList.toggle("hide",wSub!=="guide");
+  if(wSub!=="read")return;
+  const vd=vodVerse();
+  $("vod").innerHTML=vd?`<div class="tag">Verse of the day</div><div class="src">${esc(vLabel(vd))}</div><div class="dv">${esc(vd.sa)}</div><div class="vm${W.lang==="hi"?" hi":""}">${esc(W.lang==="hi"?vd.hi:vd.en)}</div><div class="vact"><button class="pill" data-vplay="${vd.id}">🔊 Listen</button><button class="pill" data-vgo="${vd.id}">Open with explanation →</button></div>`:"";
+  const nb=W.bm.length;
+  $("wBooks").innerHTML=[["chalisa","Hanuman Chalisa"],["gita","Bhagavad Gita"],["saved",`★ Saved${nb?" ("+nb+")":""}`]].map(([k,l])=>`<button class="chip${wBook===k?" on":""}" data-wbook="${k}">${l}</button>`).join("");
+  $("wLang").innerHTML=[["en","English"],["hi","हिंदी"]].map(([k,l])=>`<button class="chip${W.lang===k?" on":""}" data-wlang="${k}">${l}</button>`).join("");
+  $("wThemes").classList.toggle("hide",wBook!=="gita");
+  if(wBook==="gita")$("wThemes").innerHTML=[["all","All"],...SCR.themes].map(([k,l])=>`<button class="chip${wTheme===k?" on":""}" data-wtheme="${k}">${esc(l)}</button>`).join("");
+  const note=$("wAudioNote");
+  if(!synth){note.textContent="Read-aloud isn't available in this browser.";note.classList.remove("hide")}
+  else if(voices.length&&!hasHindi()){note.textContent="No Hindi voice found on this device, so the original may sound off. On iPhone: Settings › Accessibility › Spoken Content › Voices › Hindi.";note.classList.remove("hide")}
+  else note.classList.add("hide");
+  const list=wBook==="chalisa"?SCR.chalisa:wBook==="gita"?SCR.gita.filter(v=>wTheme==="all"||v.th.includes(wTheme)):W.bm.map(id=>VBY[id]).filter(Boolean);
+  $("wList").innerHTML=list.length?list.map(verseHTML).join(""):`<div class="sub" style="padding:12px 0">Tap ☆ on any verse to save it here.</div>`;
+  renderPlay();
+}
+function goVerse(id){const v=VBY[id];if(!v)return;
+  showTab("gd");wSub="read";wBook=v.book;wTheme="all";renderW();
+  const el=$("v-"+id);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.wsub){wSub=t.dataset.wsub;try{localStorage.setItem("selflove-wsub",wSub)}catch(e){}renderW();return}
+  if(t.dataset.vgo){goVerse(t.dataset.vgo);return}
+  if(t.dataset.wbook){wBook=t.dataset.wbook;renderW();return}
+  if(t.dataset.wtheme){wTheme=t.dataset.wtheme;renderW();return}
+  if(t.dataset.wlang){if(W.lang!==t.dataset.wlang){W.lang=t.dataset.wlang;wSave();renderW();render()}return}
+  if(t.dataset.vbm){const id=t.dataset.vbm;W.bm=W.bm.includes(id)?W.bm.filter(x=>x!==id):W.bm.concat([id]);wSave();renderW();return}
+  if(t.dataset.vplay){const id=t.dataset.vplay;if(playing===id)stopAudio();else playVerses([id],false);return}
+  if(t.dataset.wall){const ids=SCR.chalisa.map(v=>v.id);playVerses(ids.slice(Math.max(0,ids.indexOf(t.dataset.wall))),true);return}
+  if(t.dataset.wstop){stopAudio();return}
+  if(t.dataset.vex){explain(t.dataset.vex);return}
+});
+
+renderW();
 renderG();
 renderJ();
 render27();
