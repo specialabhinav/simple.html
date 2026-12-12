@@ -145,6 +145,8 @@ details.gp{border-top:1px solid var(--line);padding:10px 0}
 .abar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .abar .btn{padding:8px 14px;border-radius:99px;white-space:nowrap;flex:0 0 auto}
 .abar.hide{display:none}
+.tch.playing,.vodbox.playing{background:var(--rose2);border-radius:12px;margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
+.vin{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-top:10px}
 details.gp summary{list-style:none;display:flex;gap:8px;align-items:baseline}
 details.gp summary::-webkit-details-marker{display:none}
 details.gp summary .when{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -514,7 +516,8 @@ function render(){
   const qi=((tday||sel)-1)%QUOTES.length;
   $("quote").textContent="“"+(kparts(mk)[1]!==11&&qi>=29?QEND[qi-29]:QUOTES[qi])+"”";
   $("nudge").textContent=NUDGES[qi%NUDGES.length];
-  {const v=vodVerse();$("vodLine").innerHTML=v?`📖 <b>Verse of the day</b> · ${esc(vLabel(v))}: ${esc(v.en)} <button class="lk" data-vgo="${v.id}">Read →</button>`:""}
+  {const v=vodVerse(),o=OPEN.has("vod-m");$("vodLine").innerHTML=v?`<div class="vodbox${playing===v.id?" playing":""}" data-pkey="${v.id}">📖 <b>Verse of the day</b> · ${esc(vLabel(v))}${o?"":": "+esc(W.lang==="hi"?v.hi:v.en)}
+    <div class="vact"><button class="pill" data-vplay="${v.id}">${playing===v.id?"■ Stop":"🔊 Listen"}</button><button class="pill" data-vexp="vod-m">${o?"Hide verse":"📖 Show verse"}</button></div>${o?verseInline(v):""}</div>`:""}
   $("gHead").textContent=mlong(mk)+" goals";
   $("moodHead").textContent="Mood across "+mlong(mk);
   $("days").innerHTML=Array.from({length:L},(_,i)=>{const d=i+1;const full=n>0&&anyOn(d)===n;
@@ -766,7 +769,10 @@ Reply with only JSON in exactly this shape:
 {"acknowledge":"...","teachings":[{"source":"Bhagavad Gita or Hanuman Chalisa","ref":"2.47","original":"...","meaning":"...","forYou":"..."}],"story":{"title":"...","text":"..."},"practice":"...","affirmation":"...","care":""}`}
 function gCard(x,cur){const r=x.r;
   return `${r.care?`<div class="care">💛 ${esc(r.care)}</div>`:""}<p class="ack">${esc(r.acknowledge)}</p>`
-   +r.teachings.map(t=>{const vid=refToVid(t.source,t.ref);return `<div class="tch"><div class="src">${esc(t.source)}${t.ref?" · "+esc(t.ref):""}</div>${t.original?`<div class="orig">${esc(t.original)}</div>`:""}<div>${esc(t.meaning)}</div>${t.forYou?`<div class="fy"><b>For you:</b> ${esc(t.forYou)}</div>`:""}${vid?`<div class="vact"><button class="pill" data-vgo="${vid}">📖 Read this verse</button></div>`:""}</div>`}).join("")
+   +r.teachings.map((t,i)=>{const vid=refToVid(t.source,t.ref),pk=vid||"t:"+x.id+":"+i,slot="g:"+x.id+":"+i,o=OPEN.has(slot);
+     if(!vid)ADHOC[pk]={label:[t.source,t.ref].filter(Boolean).join(" "),parts:[t.original?[t.original,"hi",0.85]:null,t.meaning?[t.meaning,"en",0.95]:null].filter(Boolean)};
+     return `<div class="tch${playing===pk?" playing":""}" data-pkey="${esc(pk)}"><div class="src">${esc(t.source)}${t.ref?" · "+esc(t.ref):""}</div>${t.original?`<div class="orig">${esc(t.original)}</div>`:""}<div>${esc(t.meaning)}</div>${t.forYou?`<div class="fy"><b>For you:</b> ${esc(t.forYou)}</div>`:""}
+       <div class="vact"><button class="pill" data-vplay="${esc(pk)}">${playing===pk?"■ Stop":"🔊 Listen"}</button>${vid?`<button class="pill" data-vexp="${esc(slot)}">${o?"Hide full verse":"📖 Full verse"}</button>`:""}</div>${vid&&o?verseInline(VBY[vid]):""}</div>`}).join("")
    +(r.story?`<div class="tch"><div class="src">A story</div><div style="font-weight:600;margin-top:6px">${esc(r.story.title)}</div><div class="story">${esc(r.story.text)}</div></div>`:"")
    +(r.practice?`<div class="tch"><div class="src">Try today</div><div style="margin-top:6px">${esc(r.practice)}</div></div>`:"")
    +(r.affirmation?`<div class="aff">“${esc(r.affirmation)}”</div>`:"")
@@ -783,7 +789,7 @@ function renderG(){
   if(!busy)$("gOut").innerHTML=gCur?`<div class="card">${gCard(gCur,true)}</div>`:"";
   const past=G.filter(x=>!gCur||x.id!==gCur.id);
   $("gPast").innerHTML=!past.length?`<div class="sub" style="padding:10px 0">Guidance you receive is saved here.</div>`
-    :past.map(x=>`<details class="gp"><summary><span class="what">${esc(x.feeling)}</span><span class="when">${esc(gWhen(x.at))}</span></summary><div style="margin-top:8px">${gCard(x,false)}</div></details>`).join("");
+    :past.map(x=>`<details class="gp" data-gid="${x.id}"${OPENG.has(x.id)?" open":""}><summary><span class="what">${esc(x.feeling)}</span><span class="when">${esc(gWhen(x.at))}</span></summary><div style="margin-top:8px">${gCard(x,false)}</div></details>`).join("");
 }
 async function gAsk(again){
   const f=(again&&gCur?gCur.feeling:$("gText").value).trim();
@@ -879,24 +885,28 @@ function playVerses(ids,all){stopAudio(true);if(!synth){$("wAudioNote").textCont
   playQ=ids.slice();playAll=!!all;nextVerse(ptok)}
 function nextVerse(tok){if(tok!==ptok)return;const id=playQ.shift();
   if(!id){playing=null;playAll=false;renderPlay();return}
-  playing=id;if(VBY[id].book==="chalisa"){W.last=id;wSave()}renderPlay();
+  const v=VBY[id],ad=ADHOC[id];if(!v&&!(ad&&ad.parts.length)){nextVerse(tok);return}
+  playing=id;if(v&&v.book==="chalisa"&&$("wRead").offsetParent){W.last=id;wSave()}renderPlay();
   const el=$("v-"+id);if(el&&playAll)el.scrollIntoView({behavior:"smooth",block:"center"});
-  const v=VBY[id],a=utter(forSpeech(v.sa),"hi",0.85),b=utter(W.lang==="hi"?v.hi:v.en,W.lang,0.95);
-  b.onend=()=>nextVerse(tok);b.onerror=()=>nextVerse(tok);
-  try{synth.speak(a);synth.speak(b)}catch(e){playing=null;renderPlay()}}
+  const parts=v?[[forSpeech(v.sa),"hi",0.85],[W.lang==="hi"?v.hi:v.en,W.lang,0.95]]:ad.parts.map(([t,l,r])=>[l==="hi"?forSpeech(t):t,l,r]);
+  const us=parts.map(([t,l,r])=>utter(t,l,r)),last=us[us.length-1];
+  last.onend=()=>nextVerse(tok);last.onerror=()=>nextVerse(tok);
+  try{us.forEach(u=>synth.speak(u))}catch(e){playing=null;renderPlay()}}
 function stopAudio(quiet){ptok++;playQ=[];playing=null;playAll=false;try{if(synth)synth.cancel()}catch(e){}if(!quiet)renderPlay()}
 function renderPlay(){
-  document.querySelectorAll(".vs").forEach(el=>{const id=el.dataset.v,on=id===playing;el.classList.toggle("playing",on);
-    const b=el.querySelector("[data-vplay]");if(b)b.textContent=on?"■ Stop":"🔊 Listen"});
-  const v=playing&&VBY[playing];
-  $("audioBar").classList.toggle("hide",!v);
-  if(v)$("abTxt").textContent="🔊 "+(v.book==="gita"?"Gita "+v.ref:v.label);
+  document.querySelectorAll(".vs,[data-pkey]").forEach(el=>el.classList.toggle("playing",(el.dataset.pkey||el.dataset.v)===playing));
+  document.querySelectorAll("[data-vplay]").forEach(b=>{b.textContent=b.dataset.vplay===playing?"■ Stop":"🔊 Listen"});
+  const v=playing&&VBY[playing],ad=playing&&!v&&ADHOC[playing];
+  $("audioBar").classList.toggle("hide",!v&&!ad);
+  if(v||ad)$("abTxt").textContent="🔊 "+(v?(v.book==="gita"?"Gita "+v.ref:v.label):ad.label||"Verse");
   const key=wBook!=="chalisa"?"":playAll?"all":"idle|"+W.last;
   if(key===wPlayKey)return;wPlayKey=key;
   $("wPlay").innerHTML=!key?"":playAll?`<span class="sub">Reading the Chalisa aloud. Use ■ Stop at the bottom to pause; you can continue later.</span>`
     :`<button class="btn" data-wall="cd1">▶ Read aloud from the start</button>${W.last!=="cd1"?`<button class="btn ghost" data-wall="${W.last}">▶ Continue from ${esc(VBY[W.last].label)}</button>`:""}`;
 }
-let wPlayKey=null;
+let wPlayKey=null,ADHOC={};const OPEN=new Set(),OPENG=new Set();
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.gid){if(d.open)OPENG.add(d.dataset.gid);else OPENG.delete(d.dataset.gid)}},true);
+function rerenderVerses(){renderW();renderG();render()}
 // ----- explain with an example (Claude) -----
 function exPrompt(v){const y=S.y27,hi=W.lang==="hi";
   return `You help someone understand a verse in a warm, practical way, for their self-love and inner steadiness.
@@ -916,7 +926,7 @@ Respectful of the faith; no preaching.
 Reply with only JSON: {"simple":"...","example":{"title":"...","text":"..."},"forYou":"...","practice":"..."}`}
 async function explain(id){const v=VBY[id];if(!v||exBusy[id])return;
   if(!sampleFn){wFlash(id,sampleFn===null?"Explanations work when this page is opened in Claude.":"Connecting to Claude… try again in a moment.");return}
-  const ctl=new AbortController();exBusy[id]=ctl;renderW();
+  const ctl=new AbortController();exBusy[id]=ctl;rerenderVerses();
   try{const r=await sampleFn.json(exPrompt(v),{signal:ctl.signal,cache:false});
     if(!r||!r.example||!r.example.text)throw{code:"invalid_json"};
     EX[id]={id,at:Date.now(),lang:W.lang,r:{simple:str(r.simple,800),example:{title:str(r.example.title,120),text:str(r.example.text,1500)},forYou:str(r.forYou,800),practice:str(r.practice,600)}};
@@ -926,16 +936,22 @@ async function explain(id){const v=VBY[id];if(!v||exBusy[id])return;
     if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c))wFlash(id,"Claude isn't available for this page right now.");
     else if(c==="rate_limited")wFlash(id,"Too many requests right now. Try again in a little while.");
     else if(c!=="cancelled")wFlash(id,"Couldn't get an explanation. Try again.");
-  }finally{delete exBusy[id];renderW()}}
+  }finally{delete exBusy[id];rerenderVerses()}}
 let wNote={};
-function wFlash(id,m){wNote[id]=m;renderW();setTimeout(()=>{if(wNote[id]===m){delete wNote[id];renderW()}},4000)}
+function wFlash(id,m){wNote[id]=m;rerenderVerses();setTimeout(()=>{if(wNote[id]===m){delete wNote[id];rerenderVerses()}},4000)}
+const exHTML=x=>`<div class="ex"><div class="src">In everyday life</div>${x.r.simple?`<div>${esc(x.r.simple)}</div>`:""}<div style="font-weight:600;margin-top:8px">${esc(x.r.example.title)}</div><div style="margin-top:2px">${esc(x.r.example.text)}</div>${x.r.forYou?`<div class="fy"><b>For you:</b> ${esc(x.r.forYou)}</div>`:""}${x.r.practice?`<div class="fy"><b>Try today:</b> ${esc(x.r.practice)}</div>`:""}</div>`;
+const exBtn=id=>{const busy=!!exBusy[id],x=EX[id];return `<button class="pill" data-vex="${id}"${busy||sampleFn===null?" disabled":""}>${busy?"✨ Writing an example…":x?"↻ Another example":"✨ Explain with an example"}</button>`};
+function verseInline(v){const id=v.id,x=EX[id],on=W.bm.includes(id),hi=W.lang==="hi";
+  return `<div class="vin"><div class="dv" lang="${v.book==="gita"?"sa":"hi"}">${esc(v.sa)}</div><div class="tr">${esc(v.tr)}</div>
+    <div class="vm${hi?" hi":""}">${esc(hi?v.hi:v.en)}</div>${x?exHTML(x):""}
+    <div class="vact">${exBtn(id)}<button class="pill" data-vbm="${id}">${on?"★ Saved":"☆ Save"}</button>${wNote[id]?`<span class="sub" style="align-self:center">${esc(wNote[id])}</span>`:""}</div></div>`}
 function verseHTML(v){const id=v.id,x=EX[id],busy=!!exBusy[id],on=W.bm.includes(id),hi=W.lang==="hi";
   return `<div class="vs${playing===id?" playing":""}" id="v-${id}" data-v="${id}"><div class="vh"><span class="src grow">${esc(v.book==="gita"?"Bhagavad Gita · "+v.ref:v.label)}</span><button class="star${on?" on":""}" data-vbm="${id}" aria-label="${on?"Remove bookmark":"Bookmark"}">${on?"★":"☆"}</button></div>
     <div class="dv" lang="${v.book==="gita"?"sa":"hi"}">${esc(v.sa)}</div><div class="tr">${esc(v.tr)}</div>
     <div class="vm${hi?" hi":""}" lang="${hi?"hi":"en"}">${esc(hi?v.hi:v.en)}</div>
-    ${x?`<div class="ex"><div class="src">In everyday life</div>${x.r.simple?`<div>${esc(x.r.simple)}</div>`:""}<div style="font-weight:600;margin-top:8px">${esc(x.r.example.title)}</div><div style="margin-top:2px">${esc(x.r.example.text)}</div>${x.r.forYou?`<div class="fy"><b>For you:</b> ${esc(x.r.forYou)}</div>`:""}${x.r.practice?`<div class="fy"><b>Try today:</b> ${esc(x.r.practice)}</div>`:""}</div>`:""}
+    ${x?exHTML(x):""}
     <div class="vact"><button class="pill" data-vplay="${id}">${playing===id?"■ Stop":"🔊 Listen"}</button>
-    <button class="pill" data-vex="${id}"${busy||sampleFn===null?" disabled":""}>${busy?"✨ Writing an example…":x?"↻ Another example":"✨ Explain with an example"}</button>
+    ${exBtn(id)}
     ${wNote[id]?`<span class="sub" style="align-self:center">${esc(wNote[id])}</span>`:""}</div></div>`}
 function renderW(){
   $("viewG").querySelectorAll("[data-wsub]").forEach(b=>b.classList.toggle("on",b.dataset.wsub===wSub));
@@ -965,8 +981,9 @@ document.addEventListener("click",e=>{
   if(t.dataset.vgo){goVerse(t.dataset.vgo);return}
   if(t.dataset.wbook){wBook=t.dataset.wbook;renderW();return}
   if(t.dataset.wtheme){wTheme=t.dataset.wtheme;renderW();return}
-  if(t.dataset.wlang){if(W.lang!==t.dataset.wlang){W.lang=t.dataset.wlang;wSave();renderW();render()}return}
-  if(t.dataset.vbm){const id=t.dataset.vbm;W.bm=W.bm.includes(id)?W.bm.filter(x=>x!==id):W.bm.concat([id]);wSave();renderW();return}
+  if(t.dataset.wlang){if(W.lang!==t.dataset.wlang){W.lang=t.dataset.wlang;wSave();rerenderVerses()}return}
+  if(t.dataset.vbm){const id=t.dataset.vbm;W.bm=W.bm.includes(id)?W.bm.filter(x=>x!==id):W.bm.concat([id]);wSave();rerenderVerses();return}
+  if(t.dataset.vexp){const k=t.dataset.vexp;if(OPEN.has(k))OPEN.delete(k);else OPEN.add(k);if(k==="vod-m")render();else renderG();return}
   if(t.dataset.vplay){const id=t.dataset.vplay;if(playing===id)stopAudio();else playVerses([id],false);return}
   if(t.dataset.wall){const ids=SCR.chalisa.map(v=>v.id);playVerses(ids.slice(Math.max(0,ids.indexOf(t.dataset.wall))),true);return}
   if(t.dataset.wstop){stopAudio();return}
